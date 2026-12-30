@@ -47,7 +47,28 @@ jobs:
           mkdir project
           unzip "$ZIP_FILE" -d project
           ls -la project
+      - name: Fix Java and Kotlin versions
+        working-directory: project
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle.kts")
+          s = p.read_text()
+          s = s.replace(
+              "    compileSdk = 35",
+              """    compileSdk = 35
 
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = "17"
+              }"""
+          )
+          p.write_text(s)
+          PY
       - name: Build APK
         working-directory: project
         run: gradle --no-daemon assembleDebug
